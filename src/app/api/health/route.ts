@@ -20,8 +20,9 @@ export async function GET(): Promise<Response> {
     dbOk = false;
     indexOk = false;
     // Error code only (e.g. Prisma P1000) — never the message or URL.
-    const code = (e as { code?: unknown })?.code;
-    dbError = typeof code === "string" ? code : "DB_ERROR";
+    const err = e as { code?: unknown; errorCode?: unknown; name?: unknown };
+    const code = err?.errorCode ?? err?.code;
+    dbError = typeof code === "string" ? code : typeof err?.name === "string" ? err.name : "DB_ERROR";
     console.error("health db check failed:", dbError);
   }
   const aiKeysAvailable = env.AI_API_KEYS.split(",")
