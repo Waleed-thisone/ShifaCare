@@ -20,6 +20,7 @@ import {
 } from "@/lib/api";
 import ConfirmCard from "./ConfirmCard";
 import AlternativesRow from "./AlternativesRow";
+import VoiceButton from "./VoiceButton";
 import { Button, Spinner } from "./ui";
 
 interface LocalMessage {
@@ -59,8 +60,10 @@ const ChatPanel = forwardRef<
   const [stillWorking, setStillWorking] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<"confirm" | "decline" | "pick" | null>(null);
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const sendingRef = useRef(false);
+  const speakNextReplyRef = useRef(false);
 
   const scrollToBottom = useCallback(() => {
     requestAnimationFrame(() => {
@@ -70,6 +73,15 @@ const ChatPanel = forwardRef<
   }, []);
 
   useEffect(scrollToBottom, [messages, sending, stageText, scrollToBottom]);
+
+  useEffect(
+    () => () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    },
+    [],
+  );
 
   const loadHistory = useCallback(async () => {
     try {
@@ -126,6 +138,19 @@ const ChatPanel = forwardRef<
         },
       ]);
       if (result.appointmentsChanged) onAppointmentsChanged();
+      if (speakNextReplyRef.current) {
+        speakNextReplyRef.current = false;
+        if (typeof window !== "undefined" && "speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(result.reply);
+            utterance.lang = "en-PK";
+            window.speechSynthesis.speak(utterance);
+          } catch {
+            // Spoken replies are optional; the text reply is already shown.
+          }
+        }
+      }
     },
     [onAppointmentsChanged],
   );
@@ -138,10 +163,15 @@ const ChatPanel = forwardRef<
   }, []);
 
   const send = useCallback(
-    async (raw: string) => {
+    async (raw: string, options?: { fromVoice?: boolean }) => {
       const text = raw.trim();
       if (!text || sendingRef.current) return;
       sendingRef.current = true;
+      speakNextReplyRef.current = Boolean(options?.fromVoice);
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      setVoiceNotice(null);
       setSending(true);
       setStillWorking(false);
       setMessages((prev) => [...prev, { id: nextId(), role: "user", content: text }]);
@@ -187,6 +217,7 @@ const ChatPanel = forwardRef<
         setStillWorking(false);
         setSending(false);
         sendingRef.current = false;
+        speakNextReplyRef.current = false;
       }
     },
     [appendResult, appendError],
@@ -373,6 +404,11 @@ const ChatPanel = forwardRef<
             </button>
           ))}
         </div>
+        {voiceNotice && (
+          <p role="status" className="mb-2 text-[13px] text-slate">
+            {voiceNotice}
+          </p>
+        )}
         <div className="flex items-end gap-2">
           <label htmlFor="chat-input" className="sr-only">
             Message the booking assistant
@@ -383,7 +419,10 @@ const ChatPanel = forwardRef<
             maxLength={1000}
             rows={1}
             placeholder="Type in English or Roman Urdu…"
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => {
+              setInput(e.target.value);
+              setVoiceNotice(null);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -393,6 +432,22 @@ const ChatPanel = forwardRef<
               }
             }}
             className="max-h-28 min-h-11 flex-1 resize-none rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none"
+          />
+          <VoiceButton
+            disabled={anyBusy}
+            autoSend
+            onInterim={(text) => {
+              setVoiceNotice(null);
+              setInput(text);
+            }}
+            onTranscript={(text) => {
+              setVoiceNotice(null);
+              setInput(text);
+              if (anyBusy) return;
+              setInput("");
+              void send(text, { fromVoice: true });
+            }}
+            onError={setVoiceNotice}
           />
           <button
             type="button"
