@@ -14,6 +14,9 @@ const EnvSchema = z.object({
   AI_FALLBACK_API_KEY: z.string().default(""),
   AI_FALLBACK_MODEL: z.string().default(""),
   AI_DISABLED: z.string().default("false"),
+  GEMINI_API_KEY: z.string().default(""),
+  GEMINI_API_KEYS: z.string().default(""),
+  GEMINI_MODEL: z.string().default(""),
 });
 
 export const env = EnvSchema.parse({
@@ -28,4 +31,15 @@ export const env = EnvSchema.parse({
   AI_FALLBACK_API_KEY: process.env.AI_FALLBACK_API_KEY,
   AI_FALLBACK_MODEL: process.env.AI_FALLBACK_MODEL,
   AI_DISABLED: process.env.AI_DISABLED,
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+  GEMINI_API_KEYS: process.env.GEMINI_API_KEYS,
+  GEMINI_MODEL: process.env.GEMINI_MODEL,
 });
+
+// Resolve effective AI settings: explicit AI_* wins; GEMINI_* fills the gaps.
+const geminiKeys = [env.GEMINI_API_KEY, env.GEMINI_API_KEYS].filter(Boolean).join(",");
+if (!env.AI_API_KEYS && geminiKeys) {
+  env.AI_API_KEYS = geminiKeys;
+  if (!process.env.AI_BASE_URL) env.AI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/";
+  if (!process.env.AI_MODEL) env.AI_MODEL = env.GEMINI_MODEL || "gemini-2.5-flash";
+}
