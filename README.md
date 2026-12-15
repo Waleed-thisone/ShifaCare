@@ -63,7 +63,7 @@ Names only — see `.env.example` for placeholders. Never commit real values.
 | `DATABASE_URL` | Pooled Postgres connection (runtime) |
 | `DIRECT_URL` | Direct Postgres connection (migrations) |
 | `SESSION_SECRET` | Session cookie signing secret (32+ random chars) |
-| `AI_API_KEYS` | Comma-separated AI provider keys (rotated pool) |
+| `AI_BASE_URL`, `AI_API_KEYS` | Comma-separated AI provider keys (rotated pool) |
 | `AI_MODEL` | Model id (JSON-output capable) |
 | `AI_FALLBACK_BASE_URL` | Optional second OpenAI-compatible provider |
 | `AI_FALLBACK_API_KEY` | Fallback provider key |

@@ -136,7 +136,7 @@ export async function aiExtract(input: AiInput): Promise<Extracted | null> {
     for (const key of ordered) {
       if ((cooling.get(key) ?? 0) > Date.now()) continue;
       try {
-        const result = await tryProvider("https://openrouter.ai/api/v1", key, env.AI_MODEL, input);
+        const result = await tryProvider(env.AI_BASE_URL, key, env.AI_MODEL, input);
         if (result) return result;
         break; // bad JSON twice: another key on the same model will not help
       } catch (e) {
