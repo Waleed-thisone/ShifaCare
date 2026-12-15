@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+/* DESIGN.md tokens */
+:root {
+  --primary: #0d9488;
+  --primary-pressed: #0f766e;
+  --primary-deep: #115e59;
+  --primary-soft: #ccfbf1;
+  --brand-navy: #0b2e35;
+  --brand-navy-mid: #134e4a;
+  --doctor-nadia: #0d9488;
+  --doctor-kashif: #7c3aed;
+  --doctor-amna: #d97706;
+  --tint-mint: #d9f3e1;
+  --tint-sky: #dcecfa;
+  --tint-peach: #ffe8d4;
+  --tint-lavender: #e6e0f5;
+  --tint-cream: #f8f5e8;
+  --tint-rose: #fde0ec;
+  --canvas: #ffffff;
+  --surface: #f6f7f5;
+  --surface-soft: #fafbfa;
+  --hairline: #e3e6e1;
+  --hairline-soft: #eceee9;
+  --ink: #1a2421;
+  --charcoal: #33413c;
+  --slate: #5b6b65;
+  --muted: #93a29b;
+  --success: #1aae39;
+  --warning: #dd5b00;
+  --error: #e03131;
+  --emergency: #c81e1e;
+  --shadow-card: 0 1px 2px rgba(11, 46, 53, 0.05), 0 4px 16px rgba(11, 46, 53, 0.05);
+  --shadow-raised: 0 8px 32px rgba(11, 46, 53, 0.12);
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-soft: var(--primary-soft);
+  --color-brand-navy: var(--brand-navy);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-hairline: var(--hairline);
+  --color-hairline-soft: var(--hairline-soft);
+  --color-ink: var(--ink);
+  --color-charcoal: var(--charcoal);
+  --color-slate: var(--slate);
+  --color-muted: var(--muted);
+  --color-success: var(--success);
+  --color-error: var(--error);
+  --color-emergency: var(--emergency);
+  --font-sans: var(--font-inter), Inter, -apple-system, system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-inter), Inter, -apple-system, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Chat bubble entrance (DESIGN.md motion: subtle fade/slide) */
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.bubble-in {
+  animation: bubble-in 180ms ease-out both;
+}
+
+@keyframes row-flash {
+  from {
+    background: var(--primary-soft);
+  }
+  to {
+    background: transparent;
+  }
+}
+.row-flash {
+  animation: row-flash 1.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble-in,
+  .row-flash {
+    animation: none;
+  }
+}
+
+/* Slim scrollbar for the chat log */
+.chat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline) transparent;
+}
+.chat-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-scroll::-webkit-scrollbar-thumb {
+  background: var(--hairline);
+  border-radius: 9999px;
+}
+.chat-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
