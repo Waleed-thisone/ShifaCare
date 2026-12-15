@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 export async function GET(): Promise<Response> {
   let dbOk = false;
   let indexOk = false;
+  let dbError: string | null = null;
   try {
     await prisma.$queryRaw`SELECT 1`;
     dbOk = true;
@@ -15,9 +16,13 @@ export async function GET(): Promise<Response> {
       SELECT indexname FROM pg_indexes
       WHERE indexname IN ('appointments_doctor_slot_booked', 'appointments_patient_slot_booked')`;
     indexOk = rows.length === 2;
-  } catch {
+  } catch (e) {
     dbOk = false;
     indexOk = false;
+    // Error code only (e.g. Prisma P1000) — never the message or URL.
+    const code = (e as { code?: unknown })?.code;
+    dbError = typeof code === "string" ? code : "DB_ERROR";
+    console.error("health db check failed:", dbError);
   }
   const aiKeysAvailable = env.AI_API_KEYS.split(",")
     .map((k) => k.trim())
@@ -28,6 +33,7 @@ export async function GET(): Promise<Response> {
     indexOk,
     clinicDate: clinicToday(),
     aiKeysAvailable,
+    ...(dbError ? { dbError } : {}),
     version: "1.0.0",
   });
 }
